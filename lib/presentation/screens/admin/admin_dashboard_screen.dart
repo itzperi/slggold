@@ -1,142 +1,147 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import 'package:slg_golds/core/constants/app_colors.dart';
-import 'package:slg_golds/core/constants/app_dimensions.dart';
-import 'package:slg_golds/presentation/widgets/slg_card.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import '../../providers/database_provider.dart';
+import '../../../../data/services/database_service.dart';
 
-class AdminDashboardScreen extends StatelessWidget {
+class AdminDashboardScreen extends ConsumerStatefulWidget {
   const AdminDashboardScreen({super.key});
 
   @override
+  ConsumerState<AdminDashboardScreen> createState() => _AdminDashboardScreenState();
+}
+
+class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
+  final _currencyFmt = NumberFormat.compactCurrency(locale: 'en_IN', symbol: 'â‚¹', decimalDigits: 2);
+  
+  Map<String, dynamic>? _kpis;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadKpis();
+  }
+
+  Future<void> _loadKpis() async {
+    final db = ref.read(databaseServiceProvider);
+    final kpis = await db.getAdminKpis();
+    if (mounted) setState(() => _kpis = kpis);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final formatCurrency = NumberFormat.simpleCurrency(locale: 'en_IN', decimalDigits: 0);
-    
+    final recentTxAsync = ref.watch(adminRecentTransactionsProvider);
+
     return Scaffold(
-      backgroundColor: AppColors.surface,
+      backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
-        title: const Text('Admin Dashboard'),
-        backgroundColor: Colors.transparent,
+        title: const Text('Admin Console', style: TextStyle(fontFamily: 'CormorantGaramond', fontSize: 24, fontWeight: FontWeight.bold, color: Colors.black)),
+        backgroundColor: Colors.white,
         elevation: 0,
+        scrolledUnderElevation: 0,
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(color: const Color(0xFFE8E8E8), height: 1),
+        ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.logout, color: AppColors.error),
-            onPressed: () {
-              context.go('/admin/login');
-            },
+            onPressed: () {},
+            icon: const Icon(Icons.settings, color: Colors.grey),
           ),
+          const SizedBox(width: 8),
         ],
       ),
-      body: SafeArea(
+      body: RefreshIndicator(
+        onRefresh: _loadKpis,
+        color: const Color(0xFF1E0A3C),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppDimensions.p24),
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.only(bottom: 100),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Overview',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: AppDimensions.p16),
+              const SizedBox(height: 24),
+              _buildKpiGrid(),
+              const SizedBox(height: 32),
               
-              // Top Stats Cards
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildStatCard(
-                      context,
-                      title: 'Total Customers',
-                      value: '1,245',
-                      icon: Icons.people,
-                      color: Colors.blue,
-                    ),
-                  ),
-                  const SizedBox(width: AppDimensions.p16),
-                  Expanded(
-                    child: _buildStatCard(
-                      context,
-                      title: 'Active Schemes',
-                      value: '12',
-                      icon: Icons.list_alt,
-                      color: Colors.purple,
-                    ),
-                  ),
-                ],
+              // Live Ticker Header
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text('LIVE TRANSACTION TICKER', style: TextStyle(fontFamily: 'DMSans', fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1.5, color: Colors.grey)),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(color: Colors.red.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(4)),
+                      child: Row(
+                        children: [
+                          Container(width: 6, height: 6, decoration: const BoxDecoration(color: Colors.red, shape: BoxShape.circle)),
+                          const SizedBox(width: 6),
+                          const Text('LIVE', style: TextStyle(fontFamily: 'DMMono', fontSize: 10, fontWeight: FontWeight.bold, color: Colors.red)),
+                        ],
+                      ),
+                    )
+                  ],
+                ),
               ),
-              const SizedBox(height: AppDimensions.p16),
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildStatCard(
-                      context,
-                      title: 'Today Collection',
-                      value: formatCurrency.format(450000),
-                      icon: Icons.money,
-                      color: AppColors.success,
-                    ),
-                  ),
-                  const SizedBox(width: AppDimensions.p16),
-                  Expanded(
-                    child: _buildStatCard(
-                      context,
-                      title: 'Gold Reserve Weight',
-                      value: '4.5 KG',
-                      icon: Icons.diamond,
-                      color: AppColors.goldPrimary,
-                    ),
-                  ),
-                ],
-              ),
+              const SizedBox(height: 16),
               
-              const SizedBox(height: AppDimensions.p48),
-              Text(
-                'Quick Actions',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: AppDimensions.p16),
-              
-              GridView.count(
-                crossAxisCount: 2,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: AppDimensions.p16,
-                crossAxisSpacing: AppDimensions.p16,
-                childAspectRatio: 1.5,
-                children: [
-                  _buildActionCard(
-                    context,
-                    title: 'Add Scheme',
-                    icon: Icons.add_card,
-                    onTap: () {
-                      context.push('/admin/schemes/create');
+              // Live Ticker List
+              recentTxAsync.when(
+                data: (txs) {
+                  if (txs.isEmpty) {
+                    return const Center(child: Padding(padding: EdgeInsets.all(24), child: Text('No recent transactions')));
+                  }
+                  return ListView.separated(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    itemCount: txs.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 12),
+                    itemBuilder: (context, index) {
+                      final tx = txs[index];
+                      final isDebit = tx['transaction_type'] == 'investment' || tx['transaction_type'] == 'direct_purchase';
+                      final color = isDebit ? const Color(0xFF2E7D32) : const Color(0xFFC8860A);
+                      final prefix = isDebit ? '+' : '-';
+                      final date = DateTime.parse(tx['created_at']).toLocal();
+
+                      return Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: const Color(0xFFE8E8E8)),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(width: 4, height: 40, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2))),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(tx['id'].toString().substring(0, 8).toUpperCase(), style: const TextStyle(fontFamily: 'DMMono', fontSize: 12, fontWeight: FontWeight.bold)),
+                                  Text(DateFormat('hh:mm:ss a').format(date), style: const TextStyle(fontFamily: 'DMMono', fontSize: 10, color: Colors.grey)),
+                                ],
+                              ),
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text('$prefix${NumberFormat.currency(locale: 'en_IN', symbol: 'â‚¹', decimalDigits: 2).format(tx['gross_amount']).replaceAll('.00', '')}', style: TextStyle(fontFamily: 'DMMono', fontSize: 14, fontWeight: FontWeight.bold, color: color)),
+                                Text('${tx['grams_purchased']}g ${tx['metal_type']}', style: const TextStyle(fontFamily: 'DMSans', fontSize: 10, color: Colors.grey)),
+                              ],
+                            )
+                          ],
+                        ),
+                      );
                     },
-                  ),
-                  _buildActionCard(
-                    context,
-                    title: 'Collect Payment',
-                    icon: Icons.payment,
-                    onTap: () {},
-                  ),
-                  _buildActionCard(
-                    context,
-                    title: 'Update GST Rate',
-                    icon: Icons.percent,
-                    onTap: () {
-                      context.go('/admin/gst');
-                    },
-                  ),
-                  _buildActionCard(
-                    context,
-                    title: 'Generate Reports',
-                    icon: Icons.download,
-                    onTap: () {
-                      context.go('/admin/reports');
-                    },
-                  ),
-                ],
-              ),
-              
-              const SizedBox(height: AppDimensions.p48), // Bottom nav padding
+                  );
+                },
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (e, st) => Center(child: Text('Error: $e')),
+              )
             ],
           ),
         ),
@@ -144,65 +149,49 @@ class AdminDashboardScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildStatCard(BuildContext context, {
-    required String title,
-    required String value,
-    required IconData icon,
-    required Color color,
-  }) {
-    return SlgCard(
-      backgroundColor: color.withAlpha(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: color, size: 28),
-          const SizedBox(height: AppDimensions.p16),
-          Text(
-            value,
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: AppDimensions.p4),
-          Text(
-            title,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: AppColors.textSecondary,
-            ),
-          ),
-        ],
-      ),
+  Widget _buildKpiGrid() {
+    if (_kpis == null) {
+      return const SizedBox(height: 180, child: Center(child: CircularProgressIndicator()));
+    }
+
+    return GridView.count(
+      crossAxisCount: 2,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      mainAxisSpacing: 16,
+      crossAxisSpacing: 16,
+      childAspectRatio: 1.5,
+      children: [
+        _buildKpiCard('Total AUM', _currencyFmt.format(_kpis!['aum']), Icons.account_balance, const Color(0xFF1E0A3C), Colors.white),
+        _buildKpiCard('Today\'s Trxn', _currencyFmt.format(_kpis!['todays_collections']), Icons.trending_up, const Color(0xFFFAFAFA), const Color(0xFF1A1C1C)),
+        _buildKpiCard('Active Users', _kpis!['total_customers'].toString(), Icons.people_outline, const Color(0xFFFAFAFA), const Color(0xFF1A1C1C)),
+        _buildKpiCard('Active Schemes', _kpis!['active_schemes'].toString(), Icons.local_offer_outlined, const Color(0xFFFAFAFA), const Color(0xFF1A1C1C)),
+      ],
     );
   }
 
-  Widget _buildActionCard(BuildContext context, {
-    required String title,
-    required IconData icon,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppDimensions.r16),
-      child: Container(
-        decoration: BoxDecoration(
-          color: AppColors.surfaceContainerLowest,
-          borderRadius: BorderRadius.circular(AppDimensions.r16),
-          border: Border.all(color: AppColors.surfaceContainerHigh),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: AppColors.goldPrimary, size: 32),
-            const SizedBox(height: AppDimensions.p12),
-            Text(
-              title,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
-        ),
+  Widget _buildKpiCard(String title, String value, IconData icon, Color bgColor, Color fgColor) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(16),
+        border: bgColor == const Color(0xFFFAFAFA) ? Border.all(color: const Color(0xFFE8E8E8)) : null,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(title, style: TextStyle(fontFamily: 'DMSans', fontSize: 10, fontWeight: FontWeight.bold, color: fgColor.withValues(alpha: 0.7), letterSpacing: 0.5)),
+              Icon(icon, color: fgColor.withValues(alpha: 0.5), size: 16),
+            ],
+          ),
+          Text(value, style: TextStyle(fontFamily: 'DMMono', fontSize: 24, fontWeight: FontWeight.bold, color: fgColor, letterSpacing: -0.5)),
+        ],
       ),
     );
   }

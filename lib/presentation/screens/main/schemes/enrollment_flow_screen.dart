@@ -53,15 +53,15 @@ class _EnrollmentFlowScreenState extends State<EnrollmentFlowScreen> {
               ),
               const SizedBox(height: AppDimensions.p8),
               Text(
-                '11 Months Duration • 1 Month Free Bonus',
+                '11 Months Duration â€¢ 1 Month Free Bonus',
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                   color: AppColors.textSecondary,
                 ),
               ),
               const SizedBox(height: AppDimensions.p32),
               
-              SlgTextField(
-                label: 'Monthly Installment Amount (₹)',
+              SLGTextField(
+                label: 'Monthly Installment Amount (â‚¹)',
                 hint: 'e.g., 5000',
                 controller: _amountController,
                 keyboardType: TextInputType.number,
@@ -72,7 +72,7 @@ class _EnrollmentFlowScreenState extends State<EnrollmentFlowScreen> {
                 },
               ),
               const SizedBox(height: AppDimensions.p16),
-              const Text('Minimum installment amount is ₹1,000.'),
+              const Text('Minimum installment amount is â‚¹1,000.'),
               
               const SizedBox(height: AppDimensions.p48),
               

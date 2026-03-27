@@ -1,0 +1,27 @@
+Running Gradle task 'assembleRelease'...                        
+lib/presentation/screens/admin/admin_login_screen.dart:9:8: Error: Error when reading 'lib/providers/registration_provider.dart': The system cannot find the path specified
+import '../../../providers/registration_provider.dart';
+       ^
+lib/presentation/screens/admin/admin_login_screen.dart:50:16: Error: The getter 'currentProfileProvider' isn't defined for the type '_AdminLoginScreenState'.
+ - '_AdminLoginScreenState' is from 'package:slg_golds/presentation/screens/admin/admin_login_screen.dart' ('lib/presentation/screens/admin/admin_login_screen.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'currentProfileProvider'.
+      ref.read(currentProfileProvider.notifier).setProfile(profile);
+               ^^^^^^^^^^^^^^^^^^^^^^
+Target kernel_snapshot_program failed: Exception
+
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:compileFlutterBuildRelease'.
+> Process 'command 'C:\flutter\bin\flutter.bat'' finished with non-zero exit value 1
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 1m 36s
+Running Gradle task 'assembleRelease'...                           98.1s
+Gradle task assembleRelease failed with exit code 1

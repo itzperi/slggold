@@ -78,7 +78,7 @@ class _RegistrationStep3ScreenState extends State<RegistrationStep3Screen> {
                 ),
                 const SizedBox(height: AppDimensions.p32),
                 
-                SlgTextField(
+                SLGTextField(
                   label: 'Nominee Full Name',
                   hint: 'Enter nominee name',
                   controller: _nomineeNameController,

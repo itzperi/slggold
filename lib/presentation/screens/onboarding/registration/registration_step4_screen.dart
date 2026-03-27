@@ -79,7 +79,7 @@ class _RegistrationStep4ScreenState extends State<RegistrationStep4Screen> {
                 ),
                 const SizedBox(height: AppDimensions.p32),
                 
-                SlgTextField(
+                SLGTextField(
                   label: 'Username',
                   hint: 'Choose a unique username',
                   controller: _usernameController,
@@ -91,7 +91,7 @@ class _RegistrationStep4ScreenState extends State<RegistrationStep4Screen> {
                 ),
                 const SizedBox(height: AppDimensions.p24),
                 
-                SlgTextField(
+                SLGTextField(
                   label: 'Create PIN',
                   hint: '4 or 6 digit PIN',
                   controller: _pinController,
@@ -118,7 +118,7 @@ class _RegistrationStep4ScreenState extends State<RegistrationStep4Screen> {
                 ),
                 const SizedBox(height: AppDimensions.p20),
                 
-                SlgTextField(
+                SLGTextField(
                   label: 'Confirm PIN',
                   hint: 'Re-enter your PIN',
                   controller: _confirmPinController,

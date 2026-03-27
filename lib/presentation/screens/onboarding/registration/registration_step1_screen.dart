@@ -112,7 +112,7 @@ class _RegistrationStep1ScreenState extends State<RegistrationStep1Screen> {
                 ),
                 const SizedBox(height: AppDimensions.p24),
                 
-                SlgTextField(
+                SLGTextField(
                   label: 'Full Name',
                   hint: 'As per Aadhaar',
                   controller: _nameController,
@@ -124,11 +124,11 @@ class _RegistrationStep1ScreenState extends State<RegistrationStep1Screen> {
                   children: [
                     Expanded(
                       flex: 2,
-                      child: SlgTextField(
+                      child: SLGTextField(
                         label: 'Date of Birth',
                         hint: 'YYYY-MM-DD',
                         controller: _dobController,
-                        readOnly: true,
+                        isReadOnly: true,
                         onTap: () => _selectDate(context),
                         validator: (value) => value!.isEmpty ? 'Required' : null,
                         suffixIcon: const Icon(Icons.calendar_today, color: AppColors.goldPrimary),
@@ -137,10 +137,10 @@ class _RegistrationStep1ScreenState extends State<RegistrationStep1Screen> {
                     const SizedBox(width: AppDimensions.p16),
                     Expanded(
                       flex: 1,
-                      child: SlgTextField(
+                      child: SLGTextField(
                         label: 'Age',
                         hint: _calculatedAge?.toString() ?? '--',
-                        readOnly: true,
+                        isReadOnly: true,
                       ),
                     ),
                   ],
@@ -165,7 +165,7 @@ class _RegistrationStep1ScreenState extends State<RegistrationStep1Screen> {
                 ),
                 const SizedBox(height: AppDimensions.p20),
                 
-                SlgTextField(
+                SLGTextField(
                   label: 'Father\'s / Husband\'s Name',
                   hint: 'Enter name',
                   controller: _fatherNameController,
@@ -173,7 +173,7 @@ class _RegistrationStep1ScreenState extends State<RegistrationStep1Screen> {
                 ),
                 const SizedBox(height: AppDimensions.p20),
                 
-                SlgTextField(
+                SLGTextField(
                   label: 'Place of Birth',
                   hint: 'City / Town',
                   controller: _birthPlaceController,

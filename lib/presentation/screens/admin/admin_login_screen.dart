@@ -1,22 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:slg_golds/core/constants/app_colors.dart';
 import 'package:slg_golds/core/constants/app_dimensions.dart';
 import 'package:slg_golds/presentation/widgets/slg_button.dart';
 import 'package:slg_golds/presentation/widgets/slg_text_field.dart';
+import '../../../../data/services/auth_service.dart';
+import '../../providers/registration_provider.dart';
 
-class AdminLoginScreen extends StatefulWidget {
+class AdminLoginScreen extends ConsumerStatefulWidget {
   const AdminLoginScreen({super.key});
 
   @override
-  State<AdminLoginScreen> createState() => _AdminLoginScreenState();
+  ConsumerState<AdminLoginScreen> createState() => _AdminLoginScreenState();
 }
 
-class _AdminLoginScreenState extends State<AdminLoginScreen> {
+class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -25,10 +29,38 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
     super.dispose();
   }
 
-  void _onLogin() {
-    if (_formKey.currentState!.validate()) {
-      // Authenticate as Admin
-      context.go('/admin/dashboard');
+  Future<void> _onLogin() async {
+    if (!_formKey.currentState!.validate()) return;
+    
+    setState(() => _isLoading = true);
+    try {
+      final authService = ref.read(authServiceProvider);
+      // Login attempts to fetch the profile
+      final profile = await authService.loginExistingCustomer(
+        _emailController.text.trim(), 
+        _passwordController.text
+      );
+      
+      // Verify admin role strictly
+      if (profile['role'] != 'admin') {
+        await authService.signOut();
+        throw Exception('Access denied. Administrator privileges required.');
+      }
+      
+      ref.read(currentProfileProvider.notifier).setProfile(profile);
+      if (mounted) context.go('/admin/dashboard');
+      
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(e.toString().replaceAll('Exception:', '').trim()),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -61,16 +93,16 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                 ),
                 const SizedBox(height: AppDimensions.p48),
                 
-                SlgTextField(
-                  label: 'Admin Email',
-                  hint: 'Enter admin email',
+                SLGTextField(
+                  label: 'Admin Email or Username',
+                  hint: 'Enter your admin credentials',
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
                   validator: (value) => value!.isEmpty ? 'Email is required' : null,
                 ),
                 const SizedBox(height: AppDimensions.p24),
                 
-                SlgTextField(
+                SLGTextField(
                   label: 'Password',
                   hint: 'Enter your password',
                   controller: _passwordController,
@@ -90,15 +122,17 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                 ),
                 const SizedBox(height: AppDimensions.p48),
                 
-                SlgButton(
-                  text: 'SIGN IN TO ADMIN PORTAL',
-                  onPressed: _onLogin,
-                ),
+                _isLoading
+                  ? const Center(child: CircularProgressIndicator())
+                  : SlgButton(
+                      text: 'SIGN IN TO ADMIN PORTAL',
+                      onPressed: _onLogin,
+                    ),
                 
                 const SizedBox(height: AppDimensions.p24),
                 TextButton(
                   onPressed: () {
-                    context.go('/auth/login');
+                    context.go('/login');
                   },
                   child: Text(
                     'Return to Customer Login',
@@ -115,3 +149,4 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
     );
   }
 }
+

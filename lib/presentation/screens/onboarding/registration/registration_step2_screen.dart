@@ -69,7 +69,7 @@ class _RegistrationStep2ScreenState extends State<RegistrationStep2Screen> {
                 ),
                 const SizedBox(height: AppDimensions.p24),
                 
-                SlgTextField(
+                SLGTextField(
                   label: 'Residential Address',
                   hint: 'Enter full address',
                   controller: _addressController,
@@ -77,7 +77,7 @@ class _RegistrationStep2ScreenState extends State<RegistrationStep2Screen> {
                 ),
                 const SizedBox(height: AppDimensions.p20),
                 
-                SlgTextField(
+                SLGTextField(
                   label: 'Aadhaar Number',
                   hint: '12-digit Aadhaar Number',
                   controller: _aadhaarController,
@@ -90,7 +90,7 @@ class _RegistrationStep2ScreenState extends State<RegistrationStep2Screen> {
                 ),
                 const SizedBox(height: AppDimensions.p20),
                 
-                SlgTextField(
+                SLGTextField(
                   label: 'Mobile Number',
                   hint: '10-digit Mobile Number',
                   controller: _phoneController,
